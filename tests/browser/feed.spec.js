@@ -206,6 +206,7 @@ test('real feed interactions persist and names open public project and creator p
   const login = await page.request.post('/api/login', { data: account });
   const token = (await login.json()).accessToken;
   const title = `Browser feed project ${randomUUID()}`;
+  const profileName = `Public Feed Creator ${randomUUID()}`;
   const created = await page.request.post('/api/projects', { headers: { Authorization: `Bearer ${token}` }, multipart: {
     project: JSON.stringify({ title, type: 'open', description: 'A saved feed project.', stack: 'React', published: true }),
     media: { name: 'project.png', mimeType: 'image/png', buffer: image },
@@ -238,17 +239,17 @@ test('real feed interactions persist and names open public project and creator p
     await expect(visitor).toHaveURL(/#\/showroom\/[^/]+$/);
     await expect(visitor.getByRole('heading', { name: title, exact: true }).first()).toBeVisible();
     const saved = await page.request.put('/api/profile/me', {
-      headers: { Authorization: `Bearer ${token}` }, multipart: { name: 'Public Feed Creator', role: 'Developer' },
+      headers: { Authorization: `Bearer ${token}` }, multipart: { name: profileName, role: 'Developer' },
     });
     expect(saved.status()).toBe(200);
     const { profile } = await saved.json();
     await visitor.goto('/#/feed');
-    await visitor.getByLabel('Search projects or creators').fill('Public Feed Creator');
+    await visitor.getByLabel('Search projects or creators').fill(profileName);
     const suggestion = visitor.locator(`a[role=option][href^="#/about/${profile.publicId}?"]`);
     await expect(suggestion.locator('.search-user-email')).toHaveText(email);
     await suggestion.click();
     await expect(visitor).toHaveURL(new RegExp(`#/about/${profile.publicId}\\?showroom=`));
-    await expect(visitor.getByRole('heading', { name: 'Public Feed Creator', exact: true })).toBeVisible();
+    await expect(visitor.getByRole('heading', { name: profileName, exact: true })).toBeVisible();
     await expect(visitor.getByRole('link', { name: 'Edit CV' })).toHaveCount(0);
     await visitor.goto('/#/feed');
     await visitor.getByLabel('Search projects or creators').fill(title);
