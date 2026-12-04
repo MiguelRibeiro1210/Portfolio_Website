@@ -11,10 +11,11 @@ export function aboutPage(state, tab = 'about', owner = false, viewer = null) {
   const accountLinks = `
     ${p.github ? `<a href="${e(p.github)}" rel="noopener noreferrer">GitHub ↗</a>` : ''}
     ${p.linkedin ? `<a href="${e(p.linkedin)}" rel="noopener noreferrer">LinkedIn ↗</a>` : ''}`;
-  const projectSection = projects.length ? `<section class="profile-section">
-    <div class="profile-section-heading"><h2>Selected projects</h2>
+  const recentProjects = [...projects].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 2);
+  const projectSection = (title, items) => items.length ? `<section class="profile-section">
+    <div class="profile-section-heading"><h2>${title}</h2>
       ${viewer ? link('View showroom', showroomPath(viewer.id), 'text-btn', 'external') : ''}
-    </div><div class="profile-project-grid">${projects.slice(0, 2).map((item, index) => projectCard(item, index, viewer)).join('')}</div>
+    </div><div class="profile-project-grid">${items.map((item, index) => projectCard(item, index, viewer)).join('')}</div>
   </section>` : '';
   const record = (title, value, hint) => `<section class="profile-section"><h2>${title}</h2>
     <div class="profile-entry preserve-lines">${value ? e(value) : placeholder(hint)}</div></section>`;
@@ -24,8 +25,8 @@ export function aboutPage(state, tab = 'about', owner = false, viewer = null) {
   const content = {
     about: `<h2 class="profile-role">${p.role ? e(p.role) : 'About this profile'}</h2>
       <p class="preserve-lines">${p.summary ? e(p.summary) : placeholder('No introduction added.')}</p>
-      ${projectSection}${experience}${education}${skillSection}`,
-    projects: projectSection || '<p>No published projects yet.</p>',
+      ${projectSection('Recent projects', recentProjects)}${experience}${education}${skillSection}`,
+    projects: projectSection('Published projects', projects) || '<p>No published projects yet.</p>',
     experience,
     education,
     skills: skillSection,
