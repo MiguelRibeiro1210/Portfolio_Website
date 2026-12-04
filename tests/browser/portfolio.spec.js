@@ -28,12 +28,14 @@ async function ensureSignedIn(page) {
   test.skip(!process.env.TEST_DATABASE_URL, 'Project workflows require the isolated test database.');
   if (await page.getByRole('button', { name: 'Sign out' }).count()) return;
   const email = `projects-${randomUUID()}@example.com`;
-  const response = await page.request.post('/api/register', { data: { name: 'Project Maker', email, password: 'sample-password' } });
-  expect(response.status()).toBe(201);
-  await navigate(page, '/signin');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('sample-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  const credentials = { email, password: 'sample-password' };
+  const registered = await page.request.post('/api/register', { data: { name: 'Project Maker', ...credentials } });
+  expect(registered.status()).toBe(201);
+  const login = await page.request.post('/api/login', { data: credentials });
+  expect(login.status()).toBe(200);
+  // Studio restores the session without loading unrelated Discover media.
+  await page.goto('/#/studio');
+  await page.reload();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 }
 async function saveProject(page,{title='A real project',type='open',permission='public'}={}) {
