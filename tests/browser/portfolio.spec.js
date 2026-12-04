@@ -393,7 +393,9 @@ test('profile saves once, persists after reload, and visitors can download the C
     downloadLink.click(),
   ]);
   expect(download.suggestedFilename()).toBe('my-cv.pdf');
-  await navigate(page,'/'); await navigate(page,'/about');
+  await navigate(page, '/');
+  await expect(page.getByRole('heading', { name: 'Test Maker’s Projects', exact: true })).toBeVisible();
+  await navigate(page, '/about');
   await expect(page.getByRole('heading',{name:'Test Maker'})).toBeVisible();
   await expect(page.locator('img')).toHaveCount(0);
 });

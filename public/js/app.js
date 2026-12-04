@@ -64,7 +64,8 @@ async function loadWorkspace() {
       ? await loadShowroom(showroomId) : null;
     const editorIds = new Set(loaded.projects.map(project => project.id));
     if (account?.id !== ownerId) return;
-    state = loaded; workspaceError = ''; ownerShowroomId = showroomId;
+    state = { ...loaded, profile: state.profile };
+    workspaceError = ''; ownerShowroomId = showroomId;
     collaborations = memberships;
     sharedProjects = (shared?.projects ?? []).filter(project => !editorIds.has(project.id))
       .map(project => ({ ...project, sharedShowroomId: showroomId }));
